@@ -75,7 +75,10 @@ export const createApp = ({ db, integrationManager }: AppDependencies) => {
     authenticate,
     createApplianceRouter(applianceService)
   );
-  app.use("/api/calculations", authenticate, createCalculationRouter());
+  app.use("/api/calculations", authenticate, createCalculationRouter(
+    cnpj => db.findOfficialTariff?.(cnpj) ?? Promise.resolve(undefined),
+    createRequestLimiter(db, "official-tariff", 30, 60000, req => (req as AuthenticatedRequest).userId!),
+  ));
   app.use("/api/simulations", authenticate, createSimulationRouter(new SimulationService(db)));
   const groupOff = new GroupOffService(propertyService, db, userProviderResolver(db));
   const groupOffLimiter = createRequestLimiter(db, "group-off", 2, 60000,

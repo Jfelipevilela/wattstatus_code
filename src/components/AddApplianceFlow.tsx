@@ -293,7 +293,7 @@ export default function AddApplianceFlow({
             <div className="appliance-library-search">
               <div className="flex flex-col gap-2"><Label htmlFor={`${id}-search`} className="sr-only">Buscar na biblioteca</Label>
                 <div className="relative"><Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2" aria-hidden="true" />
-                  <Input ref={searchRef} id={`${id}-search`} type="search" maxLength={120} placeholder="Geladeira, ar-condicionado, Samsung, BD08NWES" value={search} disabled={busy}  onChange={event => { setSearch(event.target.value); resetPage(); }} />
+                  <Input ref={searchRef} id={`${id}-search`} type="search" maxLength={120} placeholder="Pesquise por tipo, marca ou modelo" value={search} disabled={busy}  onChange={event => { setSearch(event.target.value); resetPage(); }} />
                 </div>
               </div>
             </div>

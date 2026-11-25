@@ -37,6 +37,7 @@ export function identifyState(latitude: number, longitude: number, data: Boundar
 export async function locateRegionalTariff(deps: {
   geolocation?: Pick<Geolocation, "getCurrentPosition">;
   fetch: typeof fetch;
+  requireInterior?: boolean;
 }): Promise<RegionalTariff> {
   if (!deps.geolocation) throw new Error("Localização indisponível neste navegador. Escolha o estado e a tarifa manualmente.");
   const point = await new Promise<GeolocationPosition>((resolve, reject) => {
@@ -58,6 +59,15 @@ export async function locateRegionalTariff(deps: {
     if (!Array.isArray(data.features) || data.features.length !== 27) throw new Error("Referência de região indisponível.");
     const state = identifyState(point.coords.latitude, point.coords.longitude, data);
     if (!state || STATE_TARIFFS[state] === undefined) throw new Error("Não foi identificado um estado no Brasil. Informe sua tarifa manualmente.");
+    if (deps.requireInterior) {
+      // Use a conservative square around the reported point to avoid suggesting a
+      // distributor from the neighboring UF when the browser reports low accuracy.
+      const lat = point.coords.accuracy / 110_000;
+      const lon = lat / Math.cos(point.coords.latitude * Math.PI / 180);
+      const inside = [-1, 0, 1].every(y => [-1, 0, 1].every(x =>
+        identifyState(point.coords.latitude + y * lat, point.coords.longitude + x * lon, data) === state));
+      if (!inside) throw new Error("Localização perto de uma divisa. Confira o estado e a distribuidora na conta.");
+    }
     const code = Object.keys(STATES).find((id) => STATES[id] === state)!;
     return { state, region: REGIONS[code[0]], rate: STATE_TARIFFS[state] };
   } finally { clearTimeout(timeout); }

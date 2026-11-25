@@ -8,6 +8,7 @@
    --flow-line: a visible hairline, since the dark --border is nearly the card color. */
 .appliance-flow-theme { --flow-accent: 142 72% 27%; --flow-line: 200 16% 80%; --flow-raised: 200 20% 96%; --flow-field: 0 0% 100%; color: hsl(var(--foreground)); }
 .dark .appliance-flow-theme { --flow-accent: 142 69% 58%; --flow-line: 220 20% 21%; --flow-raised: 220 27% 14.5%; --flow-field: 220 27% 8%; }
+.dark .appliance-setup input[type="number"] { color-scheme: dark; }
 .appliance-flow-theme h2,.appliance-flow-theme h3 { text-wrap: balance; }
 .appliance-flow-theme p { text-wrap: pretty; }
 .appliance-flow-theme button { transition-property: background-color,border-color,color,opacity,transform; transition-duration: 300ms; transition-timing-function: cubic-bezier(.22,1,.36,1); }

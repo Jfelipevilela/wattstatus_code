@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calculator, Check, ChevronDown, Loader2, Plus, Sparkles, TrendingDown } from "lucide-react";
+import { Calculator, Check, ChevronDown, Loader2, Plus, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/components/ui/use-toast";
 import { notifyError } from "@/lib/error-toast";
@@ -23,6 +24,34 @@ interface Props {
 }
 
 const numberFrom = (value: string) => Number(value.replace(",", "."));
+const explanationNumber = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 12 });
+
+const otherMethods = [
+  {
+    id: "cycle",
+    title: "Por ciclo · Máquina de lavar",
+    description: "Quando o perfil informa kWh por ciclo, o WattStatus multiplica o consumo de um programa completo pela quantidade de ciclos. Se você informa ciclos por semana, o sistema usa a média mensal: ciclos por semana × 52 ÷ 12. Duração e potência não entram nessa conta.",
+    example: "3 ciclos/semana × 52 ÷ 12 = 13 ciclos/mês. Com 0,8 kWh por ciclo, o consumo estimado é 10,4 kWh/mês.",
+  },
+  {
+    id: "reference",
+    title: "Por referência de ensaio · Geladeira",
+    description: "Quando o perfil traz um consumo padronizado, o WattStatus usa o valor mensal direto. Para uma referência anual, divide por 12. Para uma referência diária, multiplica por 365 e divide por 12. A referência não é ajustada pelas horas nem pelos dias informados. Se você escolher estimar pelo seu uso, o cálculo passa a pedir potência e tempo.",
+    example: "Uma referência de 360 kWh/ano equivale a uma média de 30 kWh/mês.",
+  },
+  {
+    id: "standby",
+    title: "Potência com modo de espera · TV",
+    description: "Quando o perfil tem uma potência em espera e a opção está ativada, o WattStatus soma o consumo em uso ao consumo nas horas restantes dos dias informados.",
+    example: "100 W × 4 h em uso + 1 W × 20 h em espera = 420 Wh por dia. Em 30 dias, são 12,6 kWh.",
+  },
+  {
+    id: "measurement",
+    title: "Por leitura real · Aparelho com medição",
+    description: "Quando há leituras acumuladas válidas, o WattStatus subtrai a leitura inicial da final e soma apenas os intervalos medidos no período. Lacunas não viram consumo zero. A medição e a estimativa aparecem separadas. Sem leitura válida nem dados suficientes para estimar, o consumo fica indisponível.",
+    example: "Leitura final de 37,8 kWh menos leitura inicial de 35,3 kWh: 2,5 kWh medidos no intervalo.",
+  },
+] as const;
 
 export default function CalculatorTab({ onAddAppliance, householdCost = 0 }: Props) {
   const { preferences, updatePreferences } = useUserPreferences();
@@ -53,6 +82,7 @@ export default function CalculatorTab({ onAddAppliance, householdCost = 0 }: Pro
   const valid = name.trim().length >= 2 && powerW > 0 && hours > 0 && rate > 0 && Boolean(STATE_TARIFFS[state]);
   const monthlyKWh = valid ? (powerW * hours * days) / 1000 : 0;
   const monthlyCost = monthlyKWh * rate;
+  const showCalculation = valid && Number.isFinite(monthlyCost);
   const savingPerHour = valid && hours >= 1 ? ((powerW * days) / 1000) * rate : 0;
   const shareOfHome = householdCost > 0 && valid ? (monthlyCost / (householdCost + monthlyCost)) * 100 : null;
   const { icon: Icon, tone } = applianceVisual(name);
@@ -337,29 +367,78 @@ export default function CalculatorTab({ onAddAppliance, householdCost = 0 }: Pro
               </Button>
             )}
           </div>
-
-          <details className="group mt-4 rounded-2xl border bg-card p-4 text-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-              <span className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-energy-green-light" aria-hidden="true" /> Como calculamos
-              </span>
-              <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-            </summary>
-            <div className="mt-3 space-y-2 text-muted-foreground">
-              <p className="rounded-xl bg-muted p-3 font-mono text-xs">
-                kWh = potência (W) × horas/dia × dias ÷ 1000
-                <br />
-                custo = kWh × tarifa (R$/kWh)
-              </p>
-              {valid && (
-                <p className="font-mono text-xs">
-                  {formatNumber(powerW, 0)} × {formatNumber(hours, 2)} × {days} ÷ 1000 = {formatNumber(monthlyKWh, 2)} kWh
-                </p>
-              )}
-            </div>
-          </details>
         </aside>
       </div>
+
+      <section aria-labelledby="calculation-walkthrough" className="space-y-5 rounded-[28px] border bg-card p-5 shadow-sm sm:p-7">
+        <header>
+          <h2 id="calculation-walkthrough" className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Como calculamos a estimativa
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Nesta demonstração, usamos a potência, o tempo de uso e a tarifa para estimar o custo.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {showCalculation
+              ? <>Veja a conta de <strong className="font-medium text-foreground">{name.trim()}</strong> com os valores do simulador.</>
+              : "Preencha os dados no simulador para ver seus valores em cada etapa."}
+          </p>
+        </header>
+
+        <ol role="list" className="grid gap-4 border-y py-4 md:grid-cols-2 xl:grid-cols-3">
+          <li className="min-w-0 space-y-2">
+            <h3 className="text-sm font-semibold">1. Convertemos watts em quilowatts</h3>
+            <p className="text-sm text-muted-foreground">Dividimos a potência do aparelho por 1.000 para obter o valor em kW.</p>
+            <p className="break-words rounded-lg bg-muted px-3 py-2 text-sm font-medium tabular-nums">
+              {showCalculation
+                ? `${explanationNumber.format(powerW)} W ÷ 1.000 = ${explanationNumber.format(powerW / 1000)} kW`
+                : "Potência em W ÷ 1.000 = potência em kW"}
+            </p>
+          </li>
+          <li className="min-w-0 space-y-2">
+            <h3 className="text-sm font-semibold">2. Calculamos o consumo do mês</h3>
+            <p className="text-sm text-muted-foreground">Multiplicamos a potência em kW pelas horas por dia e pelos dias de uso.</p>
+            <p className="break-words rounded-lg bg-muted px-3 py-2 text-sm font-medium tabular-nums">
+              {showCalculation
+                ? `${explanationNumber.format(powerW / 1000)} kW × ${explanationNumber.format(hours)} h/dia × ${days} dias = ${explanationNumber.format(monthlyKWh)} kWh`
+                : "kW × horas por dia × dias de uso = kWh no mês"}
+            </p>
+          </li>
+          <li className="min-w-0 space-y-2 md:col-span-2 xl:col-span-1">
+            <h3 className="text-sm font-semibold">3. Aplicamos a tarifa</h3>
+            <p className="text-sm text-muted-foreground">Multiplicamos o consumo do mês pelo preço por kWh informado no campo Tarifa.</p>
+            <p className="break-words rounded-lg bg-energy-green-light/10 px-3 py-2 text-sm tabular-nums">
+              {showCalculation
+                ? <>
+                    {explanationNumber.format(monthlyKWh)} kWh × R$ {explanationNumber.format(rate)}/kWh
+                    <strong className="mt-1 block text-base">= {formatCurrency(monthlyCost)} no mês</strong>
+                  </>
+                : "Consumo do mês × tarifa em R$/kWh = custo do mês"}
+            </p>
+          </li>
+        </ol>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold">Quando o aparelho usa outro método</h3>
+          <p className="text-sm text-muted-foreground">
+            Na biblioteca e no monitoramento, o método depende do perfil disponível para o aparelho. Os exemplos abaixo são ilustrativos.
+            Quando há uma tarifa, estimamos o custo multiplicando os kWh do período pelo preço por kWh.
+          </p>
+          <Accordion type="single" collapsible className="rounded-xl border px-4">
+            {otherMethods.map(method => (
+              <AccordionItem key={method.id} value={method.id} className="last:border-b-0">
+                <AccordionTrigger className="gap-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {method.title}
+                </AccordionTrigger>
+                <AccordionContent className="space-y-2 text-muted-foreground">
+                  <p>{method.description}</p>
+                  <p className="rounded-lg bg-muted px-3 py-2 tabular-nums text-foreground">{method.example}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
     </div>
   );
 }

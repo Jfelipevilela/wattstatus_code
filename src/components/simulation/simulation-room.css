@@ -1,0 +1,51 @@
+.sim-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+.sim-room-preview {
+  min-width: 0;
+  padding: 8px 16px 12px;
+  border-radius: 16px;
+  background: hsl(var(--flow-raised));
+}
+.room-stage {
+  position: relative;
+  height: 190px;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.room-world {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  font-size: min(39px, 15cqi);
+  transform: translate(-50%, -50%) rotateX(56deg) rotateZ(32deg);
+  transform-style: preserve-3d;
+}
+.room-solid, .room-solid i {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+}
+.room-solid { transform-style: preserve-3d; }
+.room-face-top { width: var(--w); height: var(--d); background: var(--finish); }
+.room-face-front {
+  width: var(--w);
+  height: var(--h);
+  background: color-mix(in srgb, var(--finish) 88%, #182c28);
+  transform: translateY(var(--d)) rotateX(-90deg);
+}
+.room-face-side {
+  width: var(--d);
+  height: var(--h);
+  background: color-mix(in srgb, var(--finish) 72%, #182c28);
+  transform: translateX(var(--w)) rotateZ(90deg) rotateX(-90deg);
+}
+.room-rounded i { border-radius: .055em; }
+@media (max-width: 767px) {
+  .sim-intro { grid-template-columns: 1fr; gap: 16px; }
+  .room-stage { height: 156px; }
+  .room-world { font-size: min(32px, 15cqi); }
+}

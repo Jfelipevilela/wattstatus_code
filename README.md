@@ -1,601 +1,293 @@
 # WattStatus
 
-<<<<<<< HEAD
-Plataforma web para monitoramento de consumo de energia, cálculo de custos, gestão de aparelhos e integração com dispositivos IoT (ex.: SmartThings), com foco em acompanhamento residencial e tomada de decisão.
+**Plataforma web de monitoramento, análise e gestão do consumo de energia elétrica.**
 
-## Visão Geral
+O WattStatus transforma informações sobre aparelhos elétricos, hábitos de utilização e dispositivos inteligentes em indicadores de consumo e custo, auxiliando residências e empresas na compreensão de seus gastos energéticos e na tomada de decisões mais conscientes.
 
-O WattStatus permite:
+> **Consumo → Custo → Decisão**
 
-- cadastrar e autenticar usuários;
-- adicionar, editar e excluir aparelhos elétricos;
-- calcular consumo mensal e custo estimado por aparelho;
-- visualizar dashboard com indicadores e gráficos;
-- gerar relatórios e exportar em PDF;
-- integrar dispositivos SmartThings para leitura/status e importação;
-- receber notificações padronizadas de sucesso/erro no site.
+[![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Linguagem-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Banco_de_dados-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Netlify](https://img.shields.io/badge/Netlify-Hospedagem-00C7B7?logo=netlify&logoColor=white)](https://www.netlify.com/)
 
-## Funcionalidades do Site
+**[Acessar WattStatus](https://wattstatus.netlify.app/)**
 
-### Área pública
+## Sumário
 
-- `Página inicial` (`/`)
-=======
-Plataforma web para monitoramento de consumo de energia, cÃ¡lculo de custos, gestÃ£o de aparelhos e integraÃ§Ã£o com dispositivos IoT (ex.: SmartThings), com foco em acompanhamento residencial e tomada de decisÃ£o.
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Como funciona](#como-funciona)
+- [Arquitetura](#arquitetura)
+- [Tecnologias utilizadas](#tecnologias-utilizadas)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Execução local](#execução-local)
+- [Testes e qualidade](#testes-e-qualidade)
+- [Segurança e privacidade](#segurança-e-privacidade)
+- [Fontes de dados energéticos](#fontes-de-dados-energéticos)
+- [Tarifas de energia e atualização automática](#tarifas-de-energia-e-atualização-automática)
 
-## VisÃ£o Geral
+## Sobre o projeto
 
-O WattStatus permite:
+A conta de energia elétrica apresenta o gasto consolidado de um imóvel, mas nem sempre permite identificar quais aparelhos e hábitos contribuem para esse valor. Essa dificuldade limita a capacidade de planejar o consumo e identificar oportunidades de economia.
 
-- cadastrar e autenticar usuÃ¡rios;
-- adicionar, editar e excluir aparelhos elÃ©tricos;
-- calcular consumo mensal e custo estimado por aparelho;
-- visualizar dashboard com indicadores e grÃ¡ficos;
-- gerar relatÃ³rios e exportar em PDF;
-- integrar dispositivos SmartThings para leitura/status e importaÃ§Ã£o;
-- receber notificaÃ§Ãµes padronizadas de sucesso/erro no site.
+O WattStatus foi desenvolvido para reunir essas informações em uma plataforma de gerenciamento energético, combinando estimativas de consumo, dados de dispositivos compatíveis, visualizações interativas e recursos de análise.
 
-## Funcionalidades do Site
+A proposta é facilitar o acesso a informações energéticas sem exigir conhecimentos técnicos avançados do usuário.
 
-### Ãrea pÃºblica
+## Funcionalidades
 
-- `PÃ¡gina inicial` (`/`)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- `Login` (`/login`)
-- `Cadastro` (`/signup`)
-- `Sobre` (`/sobre`)
+| Módulo | Descrição |
+| --- | --- |
+| Dashboard | Indicadores, gráficos e informações consolidadas de consumo e custo energético. |
+| Calculadora | Estimativa de consumo e custo dos aparelhos conforme suas características e condições de uso. |
+| Aparelhos | Cadastro, edição, exclusão e organização de equipamentos elétricos. |
+| Biblioteca de aparelhos | Pesquisa e seleção de marcas, modelos e perfis energéticos, reduzindo o preenchimento manual de dados técnicos. |
+| Imóveis e ambientes | Organização de imóveis, pavimentos, cômodos e aparelhos associados. |
+| Living Energy | Visualização espacial dos ambientes e equipamentos para apoiar a compreensão do consumo por local. |
+| Simulação por ambiente | Projeção do consumo de vários aparelhos em diferentes cenários, sem alterar os registros originais. |
+| Tarifas regionais | Seleção de referências tarifárias conforme a localização autorizada, com possibilidade de personalização. |
+| SmartThings | Integração com dispositivos Samsung SmartThings para consulta de estados, medições energéticas e controle remoto, quando suportados. |
+| Tuya | Integração com dispositivos compatíveis para consulta de estados, medições e comandos de energia, conforme as capacidades de cada aparelho e a configuração do serviço. |
+| Histórico energético | Acompanhamento da evolução do consumo, distinguindo estimativas de medições disponíveis. |
+| Relatórios | Consulta de informações por período e exportação de relatórios em PDF. |
+| WattStatus AI | Apoio à interpretação dos dados, identificação de padrões e elaboração de recomendações energéticas. |
+| Conta e preferências | Cadastro, autenticação e gerenciamento das configurações individuais. |
 
-<<<<<<< HEAD
-### Área autenticada (rotas protegidas)
+## Como funciona
 
-- `Dashboard` (`/dashboard`)
-- `Relatórios` (`/relatorios`)
-=======
-### Ãrea autenticada (rotas protegidas)
+1. O usuário cria uma conta e acessa a plataforma.
+2. Configura a tarifa de energia, utilizando uma referência regional ou um valor personalizado.
+3. Adiciona aparelhos pela biblioteca, por cadastro manual ou por integração com dispositivos compatíveis.
+4. Organiza os equipamentos em imóveis e ambientes e informa seus hábitos de utilização, quando necessário.
+5. Acompanha indicadores, consulta o histórico, simula diferentes cenários e gera relatórios.
 
-- `Dashboard` (`/dashboard`)
-- `RelatÃ³rios` (`/relatorios`)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- `Calculadora` (`/calculadora`)
-- `Aparelhos` (`/aparelhos`)
-- `Anomalias` (`/anomalias`)
-- `Dicas` (`/dicas`)
-- `Apps` (`/apps`)
-<<<<<<< HEAD
-- `Integração SmartThings` (`/integracoes/smartthings`)
-=======
-- `IntegraÃ§Ã£o SmartThings` (`/integracoes/smartthings`)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+### Consumo e custo energético
 
-## Tecnologias Utilizadas
+Os cálculos consideram as características de cada aparelho e os dados disponíveis. Dependendo do equipamento, o sistema pode utilizar potência e tempo de uso, referências de consumo por período, consumo por ciclo ou medições energéticas de dispositivos conectados.
 
-### Frontend
+Para uma estimativa simples baseada em potência e tempo:
 
-- React + TypeScript
-- Vite
-- React Router
-- Tailwind CSS
-- shadcn/ui (Radix UI)
-<<<<<<< HEAD
-- Recharts (gráficos)
-- jsPDF / html2canvas (relatórios)
-- React Hook Form + Zod (formulários e validação)
-=======
-- Recharts (grÃ¡ficos)
-- jsPDF / html2canvas (relatÃ³rios)
-- React Hook Form + Zod (formulÃ¡rios e validaÃ§Ã£o)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+```text
+Consumo (kWh) = potência (W) × tempo de uso (h) / 1000
+Custo (R$) = consumo (kWh) × tarifa (R$/kWh)
+```
 
-### Backend
+A biblioteca utiliza informações técnicas provenientes de referências públicas de eficiência energética, dados de fabricantes e perfis genéricos identificados. A origem dos dados é relevante para interpretar o resultado; referências de ensaio e estimativas não são equivalentes a medições reais.
 
-- Node.js + Express
-- TypeScript
-<<<<<<< HEAD
-- MongoDB (persistência principal)
-- JWT (autenticação)
-- Zod (validação)
-- Integrações plugáveis (SmartThings / LG ThinQ)
-=======
-- MongoDB (persistÃªncia principal)
-- JWT (autenticaÃ§Ã£o)
-- Zod (validaÃ§Ã£o)
-- IntegraÃ§Ãµes plugÃ¡veis (SmartThings / LG ThinQ)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- Deploy serverless via Netlify Functions
+### Simulações
 
-## Arquitetura (Resumo)
+O usuário pode avaliar situações hipotéticas, como aumentar ou reduzir o tempo de utilização de determinados equipamentos em um cômodo. As simulações permitem comparar cenários sem modificar o cadastro original dos imóveis e aparelhos.
 
-- `Frontend` (raiz do projeto) consome a API via `/api/...`.
-- `Backend` fica em `backend/` e pode rodar:
-  - localmente como servidor Express (`backend/src/server.ts`);
-<<<<<<< HEAD
-  - em produção via Netlify Function (`backend/netlify/functions/api.ts`).
-- O frontend usa `VITE_API_BASE_URL` quando definido; caso contrário, usa `window.location.origin` (útil em Netlify com rewrite).
-=======
-  - em produÃ§Ã£o via Netlify Function (`backend/netlify/functions/api.ts`).
-- O frontend usa `VITE_API_BASE_URL` quando definido; caso contrÃ¡rio, usa `window.location.origin` (Ãºtil em Netlify com rewrite).
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+### Internet das Coisas e inteligência artificial
 
-## Estrutura do Projeto
+As integrações SmartThings e Tuya utilizam informações de dispositivos autorizados e compatíveis. A disponibilidade de medições e comandos depende das capacidades de cada equipamento.
+
+O WattStatus AI utiliza informações energéticas disponíveis para auxiliar na compreensão do consumo e no planejamento de possíveis mudanças de comportamento. Suas recomendações são complementares aos indicadores do sistema.
+
+## Arquitetura
+
+O projeto utiliza uma arquitetura Full Stack modular, com separação entre apresentação, regras de negócio, persistência e integrações externas. O frontend comunica-se com o backend por meio de uma API REST.
+
+```mermaid
+flowchart TD
+    U[Usuário] --> F[Frontend web]
+    F -->|API REST| B[Backend]
+    B --> D[(Banco de dados)]
+    B --> I[Integrações externas]
+```
+
+| Camada | Responsabilidade |
+| --- | --- |
+| Frontend | Interface, navegação, formulários, dashboards e visualizações. |
+| Backend | Processamento das regras de negócio, validação e gerenciamento das operações do sistema. |
+| Persistência | Armazenamento e recuperação das informações da aplicação. |
+| Integrações | Comunicação com serviços externos e dispositivos compatíveis. |
+
+A aplicação utiliza MongoDB como banco de dados principal e Netlify para hospedagem e execução dos serviços publicados.
+
+## Tecnologias utilizadas
+
+| Área | Tecnologias |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, React Router |
+| Interface | Tailwind CSS, shadcn/ui |
+| Gráficos e relatórios | Recharts, jsPDF |
+| Backend | Node.js, Express, TypeScript |
+| Validação | Zod |
+| Banco de dados | MongoDB |
+| Hospedagem | Netlify |
+| Versionamento | Git e GitHub |
+
+## Estrutura do projeto
+
+Organização simplificada do repositório:
 
 ```text
 wattstatus_code/
-<<<<<<< HEAD
-├─ src/                         # Frontend (React/Vite)
-│  ├─ pages/                    # Páginas do site
-│  ├─ components/               # Componentes visuais e de domínio
-│  ├─ hooks/                    # Hooks (auth, aparelhos, preferências etc.)
-│  ├─ lib/                      # API client, utils, tratamento de erro
-│  └─ types/                    # Tipos compartilhados do front
-├─ backend/                     # API Express/Netlify Function
-│  ├─ src/
-│  │  ├─ modules/               # Auth, appliances, calculations, integrations...
-│  │  ├─ middleware/            # Auth, error-handler
-│  │  ├─ storage/               # Mongo/local/postgres adapters
-│  │  └─ config/                # Variáveis e tarifas
-│  └─ netlify/functions/api.ts  # Wrapper serverless
-├─ netlify.toml                 # Build/rewrite para Netlify
-└─ README.md                    # Esta documentação
-=======
-â”œâ”€ src/                         # Frontend (React/Vite)
-â”‚  â”œâ”€ pages/                    # PÃ¡ginas do site
-â”‚  â”œâ”€ components/               # Componentes visuais e de domÃ­nio
-â”‚  â”œâ”€ hooks/                    # Hooks (auth, aparelhos, preferÃªncias etc.)
-â”‚  â”œâ”€ lib/                      # API client, utils, tratamento de erro
-â”‚  â””â”€ types/                    # Tipos compartilhados do front
-â”œâ”€ backend/                     # API Express/Netlify Function
-â”‚  â”œâ”€ src/
-â”‚  â”‚  â”œâ”€ modules/               # Auth, appliances, calculations, integrations...
-â”‚  â”‚  â”œâ”€ middleware/            # Auth, error-handler
-â”‚  â”‚  â”œâ”€ storage/               # Mongo/local/postgres adapters
-â”‚  â”‚  â””â”€ config/                # VariÃ¡veis e tarifas
-â”‚  â””â”€ netlify/functions/api.ts  # Wrapper serverless
-â”œâ”€ netlify.toml                 # Build/rewrite para Netlify
-â””â”€ README.md                    # Esta documentaÃ§Ã£o
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+├── src/            # Aplicação frontend
+├── public/         # Recursos estáticos
+├── backend/       # API e serviços da aplicação
+├── package.json    # Dependências e scripts
+└── README.md       # Documentação pública
 ```
 
-## Requisitos
+## Execução local
 
-- Node.js 18+ (recomendado)
-- npm
-<<<<<<< HEAD
-- MongoDB (local ou remoto) para persistência completa
+### Pré-requisitos
 
-## Configuração Local (Frontend + Backend)
+- Git e npm.
+- Node.js 22.12 ou posterior em uma versão LTS. A execução foi verificada com Node.js 24 e npm 11.
+- MongoDB em ambiente local ou de desenvolvimento.
+- Configurações de ambiente e credenciais de teste autorizadas, conforme os recursos que serão utilizados.
 
-## 1. Instalar dependências
-
-No diretório raiz:
-=======
-- MongoDB (local ou remoto) para persistÃªncia completa
-
-## ConfiguraÃ§Ã£o Local (Frontend + Backend)
-
-## 1. Instalar dependÃªncias
-
-No diretÃ³rio raiz:
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+### 1. Clonar o repositório e instalar as dependências
 
 ```bash
-npm install
+git clone https://github.com/Jfelipevilela/wattstatus_code.git
+cd wattstatus_code
+npm ci
+npm ci --prefix backend
 ```
 
-No backend:
+### 2. Configurar o ambiente
+
+Copie [`backend/.env.example`](backend/.env.example) para `backend/.env`. Defina `MONGO_URL` e `MONGO_DB_NAME` para um banco de desenvolvimento acessível e mantenha `NODE_ENV=development`. O backend precisa conectar ao MongoDB antes de aceitar requisições.
+
+O frontend usa o proxy do Vite para encaminhar `/api` e `/health` a `http://localhost:4000`. Use [`.env.example`](.env.example) como referência se precisar configurar `VITE_API_BASE_URL` para outro endereço.
+
+Utilize exclusivamente um banco de desenvolvimento e credenciais próprias de teste. A configuração de produção não é necessária para a avaliação acadêmica.
+
+### 3. Iniciar o backend
+
+Em um terminal, na raiz do projeto:
 
 ```bash
-cd backend
-npm install
+npm run dev --prefix backend
 ```
 
-<<<<<<< HEAD
-## 2. Configurar variáveis de ambiente
-=======
-## 2. Configurar variÃ¡veis de ambiente
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+### 4. Iniciar o frontend
 
-### Frontend (`.env` na raiz)
-
-Use o arquivo `.env.example` como base:
-
-```env
-VITE_API_BASE_URL=http://localhost:4000
-```
-
-<<<<<<< HEAD
-Observação:
-
-- em produção (Netlify), esse valor pode ser omitido se o frontend e a API estiverem no mesmo domínio com rewrite de `/api/*`.
-
-### Backend (`backend/.env`)
-
-Crie manualmente um arquivo `backend/.env` com as variáveis abaixo (não existe `.env.example` no backend neste momento):
-=======
-ObservaÃ§Ã£o:
-
-- em produÃ§Ã£o (Netlify), esse valor pode ser omitido se o frontend e a API estiverem no mesmo domÃ­nio com rewrite de `/api/*`.
-
-### Backend (`backend/.env`)
-
-Crie manualmente um arquivo `backend/.env` com as variÃ¡veis abaixo (nÃ£o existe `.env.example` no backend neste momento):
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-```env
-PORT=4000
-JWT_SECRET=sua-chave-jwt
-
-MONGO_URL=mongodb://localhost:27017
-MONGO_DB_NAME=wattstatus
-
-<<<<<<< HEAD
-# Opcionais (integrações)
-=======
-# Opcionais (integraÃ§Ãµes)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-SMARTTHINGS_TOKEN=
-SMARTTHINGS_TOKEN_SECRET=
-LG_CLIENT_ID=
-LG_CLIENT_SECRET=
-LG_REFRESH_TOKEN=
-
-# Opcionais / fallback
-DATABASE_URL=postgres://user:password@localhost:5432/wattstatus
-TARIFFS_API_URL=
-```
-
-Notas:
-
-<<<<<<< HEAD
-- `MONGO_URL` e `MONGO_DB_NAME` são os principais para persistência.
-- `JWT_SECRET` é obrigatório para autenticação segura.
-- Credenciais de integração são opcionais (alguns fluxos funcionam em modo parcial/demo).
-=======
-- `MONGO_URL` e `MONGO_DB_NAME` sÃ£o os principais para persistÃªncia.
-- `JWT_SECRET` Ã© obrigatÃ³rio para autenticaÃ§Ã£o segura.
-- Credenciais de integraÃ§Ã£o sÃ£o opcionais (alguns fluxos funcionam em modo parcial/demo).
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-## 3. Executar o backend
-
-Em um terminal:
-
-```bash
-cd backend
-npm run dev
-```
-
-<<<<<<< HEAD
-Backend padrão: `http://localhost:4000`
-=======
-Backend padrÃ£o: `http://localhost:4000`
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-Health check:
-
-- `GET http://localhost:4000/health`
-- `GET http://localhost:4000/api/health`
-
-## 4. Executar o frontend
-
-Em outro terminal (raiz do projeto):
+Em outro terminal, na raiz do projeto:
 
 ```bash
 npm run dev
 ```
 
-<<<<<<< HEAD
-Frontend padrão (Vite): `http://localhost:5173`
-=======
-Frontend padrÃ£o (Vite): `http://localhost:5173`
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+Acesse `http://localhost:8080`, ou o endereço exibido pelo Vite se a porta estiver ocupada. Nesse caso, inclua a origem exibida em `APP_ORIGINS` no backend. Com os dois servidores em execução nas portas padrão, o endereço `http://localhost:8080/health` deve retornar um JSON com `"status": "ok"`.
 
-## Scripts
+Alguns recursos dependem da configuração de serviços externos ou da disponibilidade de aparelhos compatíveis. Para a avaliação, também é possível acessar a [aplicação publicada](https://wattstatus.netlify.app/).
 
-### Raiz (frontend)
+## Testes e qualidade
 
-- `npm run dev` - inicia frontend em desenvolvimento
-<<<<<<< HEAD
-- `npm run build` - build de produção do frontend
-=======
-- `npm run build` - build de produÃ§Ã£o do frontend
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- `npm run build:dev` - build em modo development
-- `npm run preview` - preview local do build
-- `npm run lint` - lint do frontend
+O desenvolvimento contempla testes automatizados, verificações de código, validação de regras de negócio e testes de integração. A qualidade do sistema é avaliada por meio de verificações realizadas no ambiente correspondente.
 
-### Backend (`backend/`)
-
-- `npm run dev` - inicia API Express com reload
-- `npm run build` - compila TypeScript
-- `npm run start` - executa build compilado
-
-## Rotas Frontend (Resumo)
-
-<<<<<<< HEAD
-### Públicas
-=======
-### PÃºblicas
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-- `/`
-- `/login`
-- `/signup`
-- `/sobre`
-
-<<<<<<< HEAD
-### Protegidas (exigem autenticação)
-=======
-### Protegidas (exigem autenticaÃ§Ã£o)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-- `/dashboard`
-- `/relatorios`
-- `/calculadora`
-- `/aparelhos`
-- `/anomalias`
-- `/dicas`
-- `/apps`
-- `/integracoes/smartthings`
-
-## Endpoints de API (Principais)
-
-<<<<<<< HEAD
-### Saúde
-=======
-### SaÃºde
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-- `GET /health`
-- `GET /api/health`
-
-<<<<<<< HEAD
-### Autenticação
-=======
-### AutenticaÃ§Ã£o
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-
-<<<<<<< HEAD
-### Ações autenticadas
-=======
-### AÃ§Ãµes autenticadas
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-- `GET/POST/PUT/DELETE /api/appliances`
-- `GET /api/calculations/tariffs`
-- `POST /api/calculations/appliance`
-- `GET /api/integrations`
-- `GET /api/integrations/:provider/devices`
-- `GET /api/integrations/:provider/devices/:deviceId/status`
-- `POST /api/integrations/:provider/devices/:deviceId/commands`
-- `GET/PUT /api/user-settings`
-- `GET /api/analytics/usage`
-
-<<<<<<< HEAD
-## Fluxos do Usuário (Resumo)
-=======
-## Fluxos do UsuÃ¡rio (Resumo)
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-## Cadastro e login
-
-1. Acesse `/signup` para criar a conta.
-<<<<<<< HEAD
-2. Faça login em `/login`.
-3. Após autenticar, o usuário é redirecionado para `/dashboard`.
-
-## Adicionar aparelho
-
-Você pode adicionar aparelhos por:
-
-- `Calculadora` (`/calculadora`) com cálculo de consumo/custo;
-- `Aparelhos` (`/aparelhos`) via fluxo de cadastro/edição;
-- importação via SmartThings (quando houver leitura disponível).
-
-## Editar e excluir aparelho
-
-- Edição: modal de edição com recálculo e persistência.
-- Exclusão: diálogo de confirmação antes de remover.
-- O site exibe notificações padronizadas de sucesso/erro nesses fluxos.
-
-## Relatórios
-
-- Geração de relatório mensal por mês/ano;
-- filtro por aparelho;
-- exportação em PDF.
-
-## Integração SmartThings
-
-- Página dedicada em `/integracoes/smartthings`;
-- cadastro do token;
-- listagem de dispositivos;
-- leitura de status/energia (quando disponível);
-- comando ligar/desligar (dispositivos compatíveis);
-- importação de dispositivo como aparelho do WattStatus.
-
-## Notificações do Site
-
-O sistema possui notificações visuais padronizadas para:
-
-- erros de API/rede (tratamento global);
-- validações de formulário;
-- ações concluídas com sucesso (ex.: login, cadastro, relatórios, aparelhos).
-
-As mensagens foram padronizadas em português e o design é consistente em todo o site.
-
-## Deploy (Netlify)
-
-O projeto já possui `netlify.toml` configurado para:
-
-- build do frontend;
-- instalação prévia do backend;
-- publicação de `dist`;
-- função serverless em `backend/netlify/functions`;
-=======
-2. FaÃ§a login em `/login`.
-3. ApÃ³s autenticar, o usuÃ¡rio Ã© redirecionado para `/dashboard`.
-
-## Adicionar aparelho
-
-VocÃª pode adicionar aparelhos por:
-
-- `Calculadora` (`/calculadora`) com cÃ¡lculo de consumo/custo;
-- `Aparelhos` (`/aparelhos`) via fluxo de cadastro/ediÃ§Ã£o;
-- importaÃ§Ã£o via SmartThings (quando houver leitura disponÃ­vel).
-
-## Editar e excluir aparelho
-
-- EdiÃ§Ã£o: modal de ediÃ§Ã£o com recÃ¡lculo e persistÃªncia.
-- ExclusÃ£o: diÃ¡logo de confirmaÃ§Ã£o antes de remover.
-- O site exibe notificaÃ§Ãµes padronizadas de sucesso/erro nesses fluxos.
-
-## RelatÃ³rios
-
-- GeraÃ§Ã£o de relatÃ³rio mensal por mÃªs/ano;
-- filtro por aparelho;
-- exportaÃ§Ã£o em PDF.
-
-## IntegraÃ§Ã£o SmartThings
-
-- PÃ¡gina dedicada em `/integracoes/smartthings`;
-- cadastro do token;
-- listagem de dispositivos;
-- leitura de status/energia (quando disponÃ­vel);
-- comando ligar/desligar (dispositivos compatÃ­veis);
-- importaÃ§Ã£o de dispositivo como aparelho do WattStatus.
-
-## NotificaÃ§Ãµes do Site
-
-O sistema possui notificaÃ§Ãµes visuais padronizadas para:
-
-- erros de API/rede (tratamento global);
-- validaÃ§Ãµes de formulÃ¡rio;
-- aÃ§Ãµes concluÃ­das com sucesso (ex.: login, cadastro, relatÃ³rios, aparelhos).
-
-As mensagens foram padronizadas em portuguÃªs e o design Ã© consistente em todo o site.
-
-## Deploy (Netlify)
-
-O projeto jÃ¡ possui `netlify.toml` configurado para:
-
-- build do frontend;
-- instalaÃ§Ã£o prÃ©via do backend;
-- publicaÃ§Ã£o de `dist`;
-- funÃ§Ã£o serverless em `backend/netlify/functions`;
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- rewrite de `/api/*` para a function.
-
-Trecho importante:
-
-- `/api/*` -> `/.netlify/functions/api/api/:splat`
-
-## Troubleshooting
-
-## PowerShell bloqueando `npm.ps1`
-
-<<<<<<< HEAD
-Em algumas máquinas Windows, `npm` pode falhar por política de execução.
-=======
-Em algumas mÃ¡quinas Windows, `npm` pode falhar por polÃ­tica de execuÃ§Ã£o.
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-
-Use:
+Comandos principais de validação local:
 
 ```bash
-npm.cmd run dev
-npm.cmd run build
+# Frontend
+npm test
+npm run lint
+npm run build
+
+# Backend
+npm test --prefix backend
+npm run build --prefix backend
 ```
 
-<<<<<<< HEAD
-## Frontend não conecta na API
-=======
-## Frontend nÃ£o conecta na API
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+Os resultados dependem da revisão do código e do ambiente utilizado. Testes automatizados não substituem a validação das integrações e dos dispositivos físicos.
 
-Verifique:
+A suíte do backend abre conexões HTTP locais. Confira os totais de testes aprovados, com falha e pulados ao final. Para habilitar os testes condicionais de persistência, defina `TEST_MONGO_URL` com um MongoDB descartável. Os testes de tarifas com MongoDB real usam `TEST_TARIFF_MONGO_PORT` e exigem uma instância isolada em uma porta local diferente de 27017.
 
-- backend rodando em `http://localhost:4000`;
-<<<<<<< HEAD
-- variável `VITE_API_BASE_URL` na raiz;
-=======
-- variÃ¡vel `VITE_API_BASE_URL` na raiz;
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
-- console do navegador para erros de CORS/rede.
+## Segurança e privacidade
 
-## MongoDB
+O WattStatus adota mecanismos de autenticação, autorização, validação de dados e proteção das informações associadas às contas dos usuários. O acesso aos dados de localização e dispositivos integrados depende das permissões aplicáveis.
 
-<<<<<<< HEAD
-Se a API subir mas falhar em rotas autenticadas/persistência:
-=======
-Se a API subir mas falhar em rotas autenticadas/persistÃªncia:
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+Para o desenvolvimento e a avaliação do sistema:
 
-- confirme `MONGO_URL`;
-- confirme `MONGO_DB_NAME`;
-- valide conectividade com o banco (local ou cloud).
+- Utilize ambientes de teste separados da produção.
+- Nunca publique senhas, tokens, chaves de API, arquivos de configuração privados ou dados pessoais.
+- Não utilize informações reais de terceiros em demonstrações e testes sem autorização.
+- Comunique eventuais problemas de segurança de forma reservada à equipe responsável, evitando divulgar detalhes sensíveis em issues públicas.
 
-<<<<<<< HEAD
-## Documentação complementar
+A documentação pública não apresenta credenciais ou configurações privadas de infraestrutura. Os controles técnicos não constituem, isoladamente, uma certificação de segurança ou conformidade jurídica integral.
 
-- Backend: `backend/README.md`
+## Fontes de dados energéticos
 
-## Observações
+O WattStatus utiliza informações provenientes de fontes públicas e referências técnicas confiáveis para disponibilizar dados de consumo e eficiência energética de diferentes aparelhos, marcas e modelos.
 
-- O projeto possui páginas e textos ainda em evolução (há trechos legados com problemas de encoding em partes antigas da interface).
-- O backend suporta integrações plugáveis e está preparado para expansão de provedores IoT.
-=======
-## DocumentaÃ§Ã£o complementar
+### Principais fontes
 
-- Backend: `backend/README.md`
+| Fonte | Região | Finalidade |
+| --- | --- | --- |
+| [PBE / Inmetro](https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem) | Brasil | Dados de eficiência energética e consumo de equipamentos. |
+| [ENERGY STAR](https://www.energystar.gov/) | Estados Unidos | Informações técnicas e referências de eficiência energética de produtos certificados. |
+| [EPREL](https://eprel.ec.europa.eu/) | União Europeia | Informações técnicas e dados de etiquetagem energética de equipamentos. |
+| Fabricantes | Internacional | Especificações técnicas e informações complementares dos aparelhos. |
+| WattStatus | Geral | Perfis energéticos genéricos para equipamentos sem referência específica disponível. |
 
-## ObservaÃ§Ãµes
+Os dados são organizados considerando a procedência, a região,
+as características técnicas e as particularidades de cada equipamento.
 
-- O projeto possui pÃ¡ginas e textos ainda em evoluÃ§Ã£o (hÃ¡ trechos legados com problemas de encoding em partes antigas da interface).
-- O backend suporta integraÃ§Ãµes plugÃ¡veis e estÃ¡ preparado para expansÃ£o de provedores IoT.
+A biblioteca consulta os registros importados para a coleção `device_catalog`
+do MongoDB. Para oferecer resultados em um banco novo, é preciso populá-la
+por importação administrativa. O sincronizador remoto atual tem fontes
+ENERGY STAR cadastradas. O importador também aceita dados preparados de outros
+provedores da tabela.
+
+A plataforma utiliza essas informações para facilitar o cadastro de
+aparelhos e selecionar métodos de cálculo adequados, reduzindo a
+necessidade de preenchimento manual de especificações técnicas.
+
+Referências internacionais são identificadas conforme sua região de
+origem, considerando possíveis diferenças entre modelos, variantes
+e padrões de eficiência energética.
+
+As estimativas de consumo são diferenciadas das medições reais
+obtidas por dispositivos inteligentes compatíveis.
 
 
-## Auditoria de outubro de 2026
+## Tarifas de energia e atualização automática
 
-Consulte [matriz de requisitos](docs/AUDITORIA_REQUISITOS_WATTSTATUS.md) e [correções propostas ao documento acadêmico](docs/ALTERACOES_DOCUMENTO_ACADEMICO.md). Esta branch registra amostras energéticas SmartThings em `energy_samples`; não inventa dados anteriores à coleta. O dashboard e os relatórios mostram estimativas e medições separadas. A coleta acontece quando o status do dispositivo é consultado, sem processo contínuo em Netlify.
+O WattStatus utiliza dados oficiais da
+[Agência Nacional de Energia Elétrica (ANEEL)](https://www.gov.br/aneel/pt-br)
+como referência para as tarifas regionais de energia elétrica no Brasil.
 
-### Ambiente
+Com autorização de localização, a plataforma pode sugerir uma referência
+por estado. Ao adicionar um aparelho, a consulta automática de tarifa oficial
+por distribuidora cobre Amapá e Distrito Federal. Em outras UFs, a tarifa
+oficial pode ser consultada pelo CNPJ da distribuidora que consta na fatura.
+O usuário também pode informar manualmente o valor da própria conta.
 
-Use `backend/.env.example` como referência local. Configure `MONGO_URL`, `MONGO_DB_NAME`, `JWT_SECRET`, `SMARTTHINGS_TOKEN_SECRET` e `APP_ORIGINS` no Netlify. Os dois segredos são obrigatórios em produção. `APP_ORIGINS` permite CORS somente para as origens exatas configuradas. `TRUST_PROXY_HOPS` deve refletir o proxy real. `SMARTTHINGS_TOKEN` global não autentica usuários. Mantenha `SMARTTHINGS_TOKEN_SECRET` estável para decifrar tokens existentes. Sessões anteriores à integração exigem novo login.
+### Sincronização automática
 
-`backend/.env` saiu do índice Git, mas aparece no histórico. Identifique valores reais e rotacione segredos com procedimento coordenado, sem registrar seus valores. Não inclua `.env` em commits futuros.
+O projeto inclui uma função agendada do Netlify para consultar diariamente
+a base oficial da ANEEL. A execução depende da publicação da função e da
+configuração de `TARIFF_SYNC_ENABLED=true`, `TARIFF_SYNC_MONGO_URL` e
+`MONGO_DB_NAME` no ambiente da função. As credenciais ficam no ambiente do
+Netlify.
 
-### Banco de dados e coleta
+Quando são identificadas novas publicações ou alterações tarifárias,
+os dados são validados e atualizados na base da aplicação,
+respeitando os respectivos períodos de vigência.
 
-`MongoDatabase.init()` cria índices em `energy_samples`, `sessions`, `auth_sessions`, `auth_limits`, `users.emailCanonical` e `appliances.importKey`. Não apaga registros existentes. A amostra inclui usuário, aparelho vinculado quando houver, provedor, dispositivo, instante UTC, contador kWh e tarifa capturada. Diferenças entre amostras consecutivas formam intervalos. Reinicialização de contador não gera consumo negativo. A ausência de segunda leitura aparece como ausência de dado medido. Alterações no cadastro atual não reescrevem amostras históricas.
+Esse processo permite:
 
-A tarifa pessoal é informada em R$/kWh no cadastro ou edição de aparelho e armazenada em `user_settings` e `appliances.tariffValue`. Aparelhos antigos usam referência estadual até edição. Importação SmartThings exige potência fornecida pelo dispositivo, tarifa salva e não aceita dispositivo duplicado.
+- Manter as referências tarifárias atualizadas automaticamente.
+- Considerar reajustes e revisões publicados pela ANEEL.
+- Respeitar os períodos de vigência das tarifas.
+- Evitar atualizações e duplicações desnecessárias.
+- Preservar as informações existentes em caso de indisponibilidade
+  temporária da fonte externa.
+- Manter as tarifas personalizadas pelos usuários.
+- Disponibilizar referências atualizadas sem depender de consultas
+  externas durante a utilização normal da plataforma.
 
-### Endpoints principais
+**Fonte oficial:**
+[ANEEL — Tarifas de aplicação das distribuidoras de energia elétrica](https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica)
 
-- `GET /api/energy/history?start=<ISO>&end=<ISO>[&applianceId=<UUID>]`: intervalos energéticos do usuário autenticado; máximo de 366 dias. Limites ISO devem representar a competência no fuso do usuário.
-- `GET /api/integrations/smartthings/devices/:deviceId/status`: consulta status e registra amostra somente se `energyMeter.energy` tiver unidade `Wh` ou `kWh` válida.
-- `POST /api/integrations/smartthings/token`: salva ou revoga token por usuário. Token não retorna ao frontend após salvo.
-- `POST /api/auth/logout`: remove sessão MongoDB; JWT correspondente deixa de funcionar.
-
-### Testes e publicação
-
-Na raiz, execute `npm ci`, `npm test`, `npm run build`, `npm run lint` e `npx tsc --noEmit -p tsconfig.app.json`. Em `backend`, execute `npm ci` e `npm test`. Para teste MongoDB real, inicie instância local isolada e defina `TEST_MONGO_URL=mongodb://127.0.0.1:<porta>` antes de `npm test`; sem essa variável, o teste MongoDB é explicitamente ignorado.
-
-`netlify.toml` compila backend e frontend e publica `dist`. Valide as variáveis e a inicialização dos índices em ambiente de prévia. Use duas contas de teste e dispositivo físico compatível antes de considerar revisão de deploy. Não houve merge ou deploy nesta auditoria. RNF-002 ainda requer medição de desempenho reproduzível.
-
-### Dependências e desempenho
-
-As páginas agora usam carregamento sob demanda. Isso não comprova RNF-002 sem medição real. jsPDF e React Router foram atualizados e passaram build/testes. `npm audit` backend mostrou 0 vulnerabilidades. No frontend, restaram 5 altas e 3 moderadas em ferramentas de desenvolvimento, sobretudo na cadeia Tailwind CSS 3; a correção automática exige migração major para Tailwind 4 e revisão visual, ainda pendente.
-# Homologação de energia
-
-A coleta periódica SmartThings usa função agendada Netlify, desativada por padrão. Configure `ENERGY_COLLECTION_ENABLED=true` e habilite individualmente no painel SmartThings. Consulte `docs/HARDENING_PRODUCAO.md` para auditoria de dependências, medições, rotação de credenciais, testes físicos e decisão de produção.
-
-\n
-## Integração local com dev_V1
-
-A branch `fix/audit-wattstatus-2026-integracao-dev-v1` incorpora `origin/dev_V1` localmente. Veja [relatório dos conflitos](docs/RELATORIO_CONFLITOS_DEV_V1.md). Cadastro e login exigem token CSRF obtido em `GET /api/auth/csrf`; a API responde com cookie HTTP-only. `POST /api/auth/logout` revoga a sessão persistida. Configure `APP_ORIGINS` e `TRUST_PROXY_HOPS` conforme o ambiente. O coletor agendado continua desligado por padrão. Nenhum push, merge na branch-base ou deploy foi feito nesta integração.
->>>>>>> origin/fix/audit-wattstatus-2026-integracao-dev-v1
+> Os valores tarifários são utilizados como referência para estimativas
+> financeiras. O custo final da fatura de energia pode variar conforme
+> tributos, bandeiras tarifárias, encargos e demais componentes
+> aplicáveis ao consumidor.

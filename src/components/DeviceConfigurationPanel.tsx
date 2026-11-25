@@ -13,8 +13,7 @@ import {
   STATE_TARIFFS,
 } from "@/lib/energy";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
-import RegionalTariffHint from "./RegionalTariffHint";
-import { useRegionalTariffDefault } from "@/hooks/useRegionalTariff";
+import ApplianceTariffChoice, { type OfficialRate } from "./ApplianceTariffChoice";
 import type { Appliance, ApplianceInput } from "@/hooks/useAppliances";
 import type { CatalogDevice } from "../../backend/src/modules/catalog/catalog.types";
 import { normalizeEnergyProfile, referenceLabel } from "../../backend/src/modules/catalog/reference";
@@ -25,6 +24,7 @@ import ApplianceSetupSummary from "./ApplianceSetupSummary";
 import { ApplianceQuantityContext } from "./appliance-quantity";
 
 export interface DeviceConfigurationDraft {
+  officialTariff?: OfficialRate;
   name: string; power: string; timeUnit: "HOURS" | "MINUTES"; hours: string; days: string;
   cycles: string; cyclePeriod: "WEEK" | "MONTH"; technicalEdit: boolean; standbyEnabled: boolean;
   room: string; tariff: string; rate: string; estimateByUsage: boolean; monitoringOnly: boolean;
@@ -148,20 +148,21 @@ export default function DeviceConfigurationPanel({
   const [saving, setSaving] = useState(false);
   const lock = useRef(false);
   const tariffTouched = useRef(Boolean(initialAppliance || draft));
+  const [officialTariff, setOfficialTariff] = useState(draft?.officialTariff);
   useEffect(() => {
-    onDraftChange?.({ name, power, timeUnit, hours, days, cycles, cyclePeriod, technicalEdit, standbyEnabled,
+    onDraftChange?.({ name, power, timeUnit, hours, days, cycles, cyclePeriod, technicalEdit, standbyEnabled, officialTariff,
       room, tariff, rate, estimateByUsage, monitoringOnly, matchedDevice });
-  }, [name, power, timeUnit, hours, days, cycles, cyclePeriod, technicalEdit, standbyEnabled, room, tariff, rate, estimateByUsage, monitoringOnly, matchedDevice, onDraftChange]);
+  }, [name, power, timeUnit, hours, days, cycles, cyclePeriod, technicalEdit, standbyEnabled, room, tariff, rate, estimateByUsage, monitoringOnly, matchedDevice, officialTariff, onDraftChange]);
   useEffect(() => {
     if (tariffTouched.current) return;
     if (!tariff && preferences.tariffState) setTariff(preferences.tariffState);
     if (!rate && preferences.tariffValue)
       setRate(String(preferences.tariffValue));
   }, [preferences.tariffState, preferences.tariffValue, tariff, rate]);
-  const applyRegionalTariff = (suggestion: { state: string; rate: number }) => {
+  const applyRegionalTariff = (suggestion: { state: string; rate: number }, official?: OfficialRate) => {
+    setOfficialTariff(official);
     tariffTouched.current = true; setTariff(suggestion.state); setRate(String(suggestion.rate));
   };
-  useRegionalTariffDefault(applyRegionalTariff, () => !initialAppliance && !tariffTouched.current);
   const input: ApplianceInput = {
     name: name.trim(),
     power: !monitoringOnly && profile.method === "POWER_TIME" ? Number(power) : 0,
@@ -264,7 +265,7 @@ export default function DeviceConfigurationPanel({
     try {
       await onAddAppliance(input);
       // Saving preferences must not turn an already-created appliance into a failed creation.
-      await updatePreferences({
+      if (!officialTariff) await updatePreferences({
         tariffState: tariff,
         tariffValue: Number(rate),
       }).catch(() => undefined);
@@ -361,10 +362,16 @@ export default function DeviceConfigurationPanel({
                 {cyclePeriod === 'WEEK' && <p className="text-xs text-muted-foreground">Média derivada: {formatNumber(cyclesInMonth(undefined,Number(cycles)))} ciclos/mês (semanas × 52 ÷ 12).</p>}
               </>}
             </section>}
-            <section className="appliance-field-section"><h3>Tarifa da sua conta</h3><div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2"><Label htmlFor={`${id}-state`}>Estado</Label><select id={`${id}-state`} className="appliance-control" value={tariff} required onChange={event => {tariffTouched.current=true;setTariff(event.target.value);setRate(String(STATE_TARIFFS[event.target.value] ?? ''));}}><option value="">Selecione seu estado</option>{Object.keys(STATE_TARIFFS).map(state => <option key={state} value={state}>{state}</option>)}</select></div>
+            <ApplianceTariffChoice state={tariff} rate={Number(rate)} onApply={applyRegionalTariff} editing={Boolean(initialAppliance)}
+              official={officialTariff} onManualEdit={() => setOfficialTariff(undefined)}><div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2"><Label htmlFor={`${id}-state`}>Estado</Label><select id={`${id}-state`} className="appliance-control" value={tariff} required onChange={event => {
+                tariffTouched.current = true;
+                setTariff(event.target.value);
+                if (initialAppliance) setRate(String(STATE_TARIFFS[event.target.value] ?? ""));
+                else if (officialTariff) setRate("");
+              }}><option value="">Selecione seu estado</option>{Object.keys(STATE_TARIFFS).map(state => <option key={state} value={state}>{state}</option>)}</select></div>
               {field('rate','Sua tarifa (R$/kWh)',rate,value => {tariffTouched.current=true;setRate(value);},{type:'number',min:.0001,step:'any',placeholder:'Ex.: 0,82'})}
-            </div><RegionalTariffHint onApply={applyRegionalTariff} /><p className="text-xs text-muted-foreground">A sugestão por estado é uma referência. Use a tarifa da sua conta para maior precisão.</p></section>
+            </div></ApplianceTariffChoice>
             <details className="appliance-origin"><summary>Especificações e origem dos dados</summary><div>
               {description && description.details.length > 0 && <ul className="flex flex-col gap-1 text-xs text-muted-foreground">{description.details.map(detail => <li key={detail}>{detail}</li>)}</ul>}
               {description?.manufacturerUrl && <a className="text-xs text-primary underline underline-offset-4" href={description.manufacturerUrl} target="_blank" rel="noopener noreferrer">Ver produto no fabricante</a>}

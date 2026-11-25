@@ -10,8 +10,7 @@ import { toast } from "@/components/ui/use-toast";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
-import RegionalTariffHint from "./RegionalTariffHint";
-import { useRegionalTariffDefault } from "@/hooks/useRegionalTariff";
+import ApplianceTariffChoice, { type OfficialRate } from "./ApplianceTariffChoice";
 import type { Appliance, ApplianceInput } from "@/hooks/useAppliances";
 import { STATE_TARIFFS, formatNumber, formatCurrency } from "@/lib/energy";
 import ApplianceSetupSummary from "./ApplianceSetupSummary";
@@ -62,7 +61,7 @@ const schema = z
     },
   );
 type Values = z.infer<typeof schema>;
-export type ManualApplianceDraft = Partial<Values>;
+export type ManualApplianceDraft = Partial<Values> & { officialTariff?: OfficialRate };
 const models = [
   { name: "Geladeira", power: 150, hours: 24, minutes: 0, days: 30 },
   { name: "Ar-condicionado", power: 1400, hours: 6, minutes: 0, days: 30 },
@@ -97,6 +96,8 @@ export default function ApplianceCalculator({
   const quantity = initialAppliance ? 1 : contextQuantity;
   const id = useId();
   const tariffTouched = useRef(Boolean(initialAppliance || draft));
+  const [officialTariff, setOfficialTariff] = useState(draft?.officialTariff);
+  const { officialTariff: _draftTariffSource, ...draftValues } = draft ?? {};
   const initialMinutes = Math.round((initialAppliance?.usageHours || 0) * 60);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -110,7 +111,7 @@ export default function ApplianceCalculator({
       tariffValue: initialAppliance
         ? initialAppliance.tariffValue || STATE_TARIFFS[initialAppliance.tariff]
         : preferences.tariffValue || undefined,
-      ...draft,
+      ...draftValues,
     },
   });
   useEffect(() => {
@@ -119,12 +120,12 @@ export default function ApplianceCalculator({
       if (preferences.tariffValue) form.setValue("tariffValue", preferences.tariffValue);
     }
   }, [initialAppliance, preferences.tariffState, preferences.tariffValue, form]);
-  const applyRegionalTariff = (suggestion: { state: string; rate: number }) => {
+  const applyRegionalTariff = (suggestion: { state: string; rate: number }, official?: OfficialRate) => {
     tariffTouched.current = true;
+    setOfficialTariff(official);
     form.setValue("tariff", suggestion.state, { shouldValidate: true });
     form.setValue("tariffValue", suggestion.rate, { shouldValidate: true });
   };
-  useRegionalTariffDefault(applyRegionalTariff, () => !initialAppliance && !tariffTouched.current);
   const [result, setResult] = useState<{
     consumptionKWh: number;
     cost: number;
@@ -134,7 +135,7 @@ export default function ApplianceCalculator({
   const [action, setAction] = useState<"simulate" | "save" | null>(null);
   const busy = useRef(false);
   const values = form.watch();
-  useEffect(() => { onDraftChange?.(values); }, [onDraftChange, values]);
+  useEffect(() => { onDraftChange?.({ ...values, officialTariff }); }, [onDraftChange, officialTariff, values]);
   const signature = JSON.stringify(values);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -187,7 +188,7 @@ export default function ApplianceCalculator({
         });
       } else {
         await onAddAppliance(input);
-        await updatePreferences({ tariffState: values.tariff, tariffValue: values.tariffValue }).catch(() => undefined);
+        if (!officialTariff) await updatePreferences({ tariffState: values.tariff, tariffValue: values.tariffValue }).catch(() => undefined);
         toast({
           title: initialAppliance
             ? "Aparelho atualizado"
@@ -256,10 +257,16 @@ export default function ApplianceCalculator({
               <div className="flex flex-col gap-2"><Label htmlFor={`${id}-days`}>Dias de uso por mês</Label><Input {...form.register('days',{valueAsNumber:true})} {...accessibility('days')} type="number" inputMode="numeric" min="1" max="31" placeholder="Ex.: 22" />{fieldError('days')}</div>
               <p className="text-xs text-muted-foreground">O cálculo combina potência, tempo diário e dias no mês. Use a média da sua rotina.</p>
             </section>
-            <section className="appliance-field-section"><h3>Tarifa da sua conta</h3><div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2"><Label htmlFor={`${id}-tariff`}>Estado</Label><select {...form.register('tariff',{onChange:event => {tariffTouched.current=true;const rate=STATE_TARIFFS[event.target.value];if(rate)form.setValue('tariffValue',rate,{shouldValidate:true});}})} {...accessibility('tariff')} className={selectClass}><option value="">Selecione seu estado</option>{Object.entries(STATE_TARIFFS).map(([state,rate]) => <option key={state} value={state}>{state} — referência: {formatCurrency(rate)}/kWh</option>)}</select>{fieldError('tariff')}</div>
+            <ApplianceTariffChoice state={values.tariff} rate={values.tariffValue} onApply={applyRegionalTariff} editing={Boolean(initialAppliance)}
+              official={officialTariff} onManualEdit={() => setOfficialTariff(undefined)}
+              showManual={Boolean(form.formState.errors.tariff || form.formState.errors.tariffValue)}><div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2"><Label htmlFor={`${id}-tariff`}>Estado</Label><select {...form.register('tariff',{onChange:event => {
+                tariffTouched.current = true;
+                if (initialAppliance) form.setValue('tariffValue', STATE_TARIFFS[event.target.value], {shouldValidate:true});
+                else if (officialTariff) form.resetField('tariffValue', { defaultValue: NaN });
+              }})} {...accessibility('tariff')} className={selectClass}><option value="">Selecione seu estado</option>{Object.entries(STATE_TARIFFS).map(([state,rate]) => <option key={state} value={state}>{initialAppliance ? `${state} — referência: ${formatCurrency(rate)}/kWh` : state}</option>)}</select>{fieldError('tariff')}</div>
               <div className="flex flex-col gap-2"><Label htmlFor={`${id}-tariffValue`}>Sua tarifa (R$/kWh)</Label><Input {...form.register('tariffValue',{valueAsNumber:true,onChange:()=>{tariffTouched.current=true;}})} {...accessibility('tariffValue')} type="number" inputMode="decimal" min="0.0001" step="any" placeholder="Ex.: 0,82" />{fieldError('tariffValue')}</div>
-            </div><RegionalTariffHint onApply={applyRegionalTariff} /><p className="text-xs text-muted-foreground">Referências por estado, sem atualização em tempo real. Sua conta considera distribuidora, impostos e bandeiras.</p></section>
+            </div></ApplianceTariffChoice>
             {initialAppliance?.measuredConsumptionKWh > 0 && <p className="text-sm text-muted-foreground">A simulação usa potência e tempo de uso. A leitura importada do dispositivo será preservada ao salvar.</p>}
           </div>
           <ApplianceSetupSummary name={values.name || ''} kind="Potência × horas por dia × dias no mês." result={!previewLoading && result?.signature === signature ? result : null} loading={previewLoading || action === 'simulate'} editing={Boolean(initialAppliance)} error={error || previewError} tariff={Number(values.tariffValue)} assumptions={`${values.hours || 0} h e ${values.minutes || 0} min por dia, ${values.days || 0} dias no mês.`} source="Dados informados por você">

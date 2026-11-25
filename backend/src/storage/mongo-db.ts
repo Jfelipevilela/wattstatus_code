@@ -13,6 +13,7 @@ import {
 import { env } from "../config/env";
 import { EnergySample, toEnergyIntervals } from "../modules/energy/energy-history";
 import { STATE_TARIFFS } from "../config/tariffs";
+import { TariffRepository } from "../modules/tariffs/tariff.repository";
 import { getErrorFields, logger } from "../logging/logger";
 import { normalizeEmail } from "../modules/auth/auth-security";
 import { ApiError } from "../middleware/error-handler";
@@ -59,6 +60,10 @@ interface EnergyQueueRow {
 }
 
 export class MongoDatabase {
+  findOfficialTariff(cnpj: string) {
+    return new TariffRepository(this.db).findCurrent(cnpj);
+  }
+
   private client: MongoClient;
   private db!: Db;
   private encKey: Buffer;

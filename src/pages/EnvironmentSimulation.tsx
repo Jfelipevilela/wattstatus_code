@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FlaskConical, Plus, Pencil, Trash2, Zap, ShieldCheck } from "lucide-react";
+import { FlaskConical, Plus, Pencil, Trash2, Zap } from "lucide-react";
 import { AppSidebar, SidebarProvider, SidebarTrigger } from "@/components/Sidebar";
 import { SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import CatalogDevicePicker from "@/components/CatalogDevicePicker";
 import SimulationItemEditor from "@/components/simulation/SimulationItemEditor";
 import SimulationResults from "@/components/simulation/SimulationResults";
+import SimulationRoomPreview from "@/components/simulation/SimulationRoomPreview";
 import RegionalTariffHint from "@/components/RegionalTariffHint";
 import { useRegionalTariffDefault } from "@/hooks/useRegionalTariff";
 import { useAuth } from "@/hooks/useAuth";
@@ -139,9 +140,7 @@ function SimulationWorkspace() {
   const ownItems = sources?.appliances.filter((item) => normalizeSearch(item.name).includes(normalizeSearch(search))) ?? [];
 
   return <div className="appliance-flow-theme sim-workspace">
-    <div className="sim-heading"><div><h1 className="text-3xl font-semibold tracking-tight">Simulação por ambiente</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Ajuste os aparelhos e descubra o custo do seu cenário.</p></div>
-      <div className="sim-temporary"><ShieldCheck className="size-4" aria-hidden="true" /><span>Temporário · não altera seus cadastros</span></div></div>
+    <SimulationRoomPreview key={scenario.propertyType} commercial={scenario.propertyType === "BUSINESS"} />
     {sourceError && <Alert variant="destructive"><AlertDescription>{sourceError} <Button size="sm" variant="outline" onClick={() => setReload((value) => value + 1)}>Recarregar fontes</Button></AlertDescription></Alert>}
     {!sources && !sourceError && <div role="status" aria-label="Carregando fontes"><Skeleton className="h-12 w-full" /><span className="sr-only">Carregando ambientes e aparelhos…</span></div>}
     <div className="sim-layout"><div className="sim-configuration">{ready && <Card className="sim-appliances"><CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between"><div><CardTitle className="text-lg">Aparelhos do cenário</CardTitle><CardDescription>{scenario.items.length}/100 itens. Cada item aceita até 1.000 unidades.</CardDescription></div>

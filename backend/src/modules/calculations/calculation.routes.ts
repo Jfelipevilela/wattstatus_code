@@ -4,10 +4,27 @@ import { ApiError } from "../../middleware/error-handler";
 import { calculationSchema } from "./calculation.schema";
 import { calculateAppliance } from "./calculation.service";
 import { env } from "../../config/env";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
+import type { OfficialTariff } from "../tariffs/official-tariff";
+import { validCnpj } from "../tariffs/official-tariff";
+import type { RequestHandler } from "express";
 
-export const createCalculationRouter = () => {
+export const createCalculationRouter = (
+  findTariff?: (cnpj: string) => Promise<OfficialTariff | undefined>,
+  limitTariffLookup?: RequestHandler,
+) => {
   const router = Router();
+
+  const officialTariff: RequestHandler = async (req, res, next) => {
+    try {
+      const { cnpj } = z.object({ cnpj: z.string().refine(validCnpj) }).strict().parse(req.query);
+      const tariff = await findTariff?.(cnpj);
+      res.set("Cache-Control", "no-store").json({ tariff: tariff ? {
+        rate: tariff.tariffPerKwh, distributor: tariff.distributor, validFrom: tariff.validFrom, validTo: tariff.validTo,
+      } : null });
+    } catch (error) { next(error); }
+  };
+  router.get("/tariffs/official", ...(limitTariffLookup ? [limitTariffLookup] : []), officialTariff);
 
   router.get("/tariffs", (_req, res) => {
     const fetchTariffs = async () => {
