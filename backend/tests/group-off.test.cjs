@@ -288,23 +288,36 @@ test("off: bounded concurrency, duplicate links, no overlapping user jobs, abort
   );
 });
 
-test("off: batch deadline stops dispatching new commands, provider account ownership and max batch size", async () => {
-  let calls = 0;
+test("off: batch deadline stops dispatching new commands, provider account ownership and max batch size", async (t) => {
+  const batchMs = 15;
+  const calls = [];
+  // Advance the command timeout and the batch clock together, independent of scheduler jitter.
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
   const f = fixture(
     {
-      executeCommand: async (_id, _cmd, signal) => {
-        calls++;
+      executeCommand: async (id, _cmd, signal) => {
+        calls.push({ id, signal });
         return new Promise((_, reject) =>
           signal.addEventListener("abort", () => reject(new Error("timeout"))),
         );
       },
     },
-    { concurrency: 1, callMs: 100, batchMs: 15, retryMs: 1, maxDevices: 100 },
+    { concurrency: 1, callMs: 100, batchMs, retryMs: 1, maxDevices: 100 },
   );
   f.add("a");
   f.add("b");
-  const r = await f.service.run("a", f.propertyId, { type: "property" });
-  assert.equal(calls, 1);
+  const batch = f.service.run("a", f.propertyId, { type: "property" });
+  await new Promise(setImmediate); // Let the mock provider receive the first command.
+  t.mock.timers.tick(batchMs - 1);
+  assert.equal(calls[0].signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(calls[0].signal.aborted, true);
+  await new Promise(setImmediate); // Allow the verification retry to be scheduled.
+  t.mock.timers.tick(1);
+  const r = await batch;
+  t.mock.timers.reset();
+  assert.deepEqual(calls.map(({ id }) => id), ["a"]);
+  assert.equal(r.results[0].outcome, "comando-enviado-sem-confirmacao");
   // Devices the deadline never reached are reported as not sent, never as failed.
   assert.equal(r.results[1].outcome, "nao-enviado");
   const unowned = fixture({ listDevices: async () => [] });
