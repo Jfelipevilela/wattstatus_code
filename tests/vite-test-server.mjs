@@ -5,7 +5,9 @@ import { createServer as createViteServer } from "vite";
 export function createServer(config = {}) {
   return createViteServer({
     ...config,
-    server: { ...config.server, middlewareMode: true, hmr: false, ws: false },
+    // A test uses one immutable module graph. File events during parallel
+    // runs must not recreate React contexts between SSR imports.
+    server: { ...config.server, middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { ...config.optimizeDeps, noDiscovery: true, include: [] },
     plugins: [...(config.plugins ?? []), {
       name: "wattstatus-ssr-tests-without-client-optimizer",

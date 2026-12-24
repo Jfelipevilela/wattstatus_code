@@ -1,0 +1,68 @@
+name: Qualidade do WattStatus
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 127.0.0.1:27942:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_MONGO_URL: mongodb://127.0.0.1:27942
+      TEST_TARIFF_MONGO_PORT: '27942'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Instalar dependências
+        run: |
+          mkdir -p logs
+          npm ci
+          npm ci --prefix backend
+      - name: Tipos e build do frontend
+        run: |
+          npx tsc --noEmit -p tsconfig.app.json
+          npm run build
+      - name: Testes e cobertura do frontend
+        run: |
+          npm test 2>&1 | tee logs/frontend-test.log
+          npm run test:coverage 2>&1 | tee logs/frontend-coverage.log
+      - name: Compilação, testes e cobertura do backend
+        working-directory: backend
+        run: |
+          npm test 2>&1 | tee ../logs/backend-test.log
+          npm run test:coverage 2>&1 | tee ../logs/backend-coverage.log
+      - name: Guardar evidências
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: evidencias-${{ github.sha }}
+          path: |
+            logs/*.log
+            coverage/
+            backend/coverage/
+            !backend/coverage/tmp/

@@ -1,0 +1,11 @@
+Cobertura local | base 4279985 + alterações de código desta revisão
+Windows | Node 24.19.0 | npm 11.17.0 | início 2026-12-23T21:13:09-03:00
+backend > npm run test:coverage
+Coverage summary ===============================
+Statements   : 85.25% ( 11260/13208 )
+Branches     : 84.16% ( 4146/4926 )
+Functions    : 92.22% ( 569/617 )
+Lines        : 85.25% ( 11260/13208 )
+================================================================================
+
+Fim 2026-12-23T21:17:04-03:00 | tempo de parede 234.875 s | saída 0
