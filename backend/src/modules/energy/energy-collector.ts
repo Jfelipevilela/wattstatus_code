@@ -135,7 +135,8 @@ export async function collectEnergy(db: MongoDatabase, options: CollectOptions):
           if (waiting) await new Promise((resolve) => setTimeout(resolve, 20));
           continue;
         }
-        stop = "queue";
+        // Only this worker saw an empty queue. A concurrent claim may still
+        // return its lease to respect the per-user limit and must retry.
         break;
       }
       const { appliance, key, leaseId, lagMs } = claim;

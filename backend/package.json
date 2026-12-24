@@ -12,6 +12,7 @@
     "catalog:seed": "npm run build && node scripts/seed-catalog.cjs",
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.functions.json",
+    "test:coverage": "tsc -p tsconfig.json --sourceMap && tsc -p tsconfig.functions.json && c8 --all --include=dist/**/*.js --include=netlify/functions/**/*.ts -r text-summary -r html -r json-summary -r lcovonly node --test --test-concurrency=2 tests/*.test.cjs tests/*.test.js",
     "test": "npm run build && node --test --test-concurrency=2 tests/*.test.cjs tests/*.test.js",
     "start": "node dist/server.js",
     "migrate:properties": "npm run build && node scripts/migrate-properties.cjs"
@@ -39,6 +40,7 @@
     "@types/jsonwebtoken": "^9.0.6",
     "@types/node": "^22.5.5",
     "@types/pg": "^8.11.6",
+    "c8": "^12.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.5.3"
   }

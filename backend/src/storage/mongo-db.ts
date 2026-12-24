@@ -243,7 +243,8 @@ export class MongoDatabase {
       collection.distinct("brand", facets, { maxTimeMS: 3000 }),
       collection.distinct("subcategory", facets, { maxTimeMS: 3000 }),
     ]);
-    return { devices, total, page, limit, brands: brands.sort(), subcategories: subcategories.sort() };
+    // MongoDB distinct includes null for generic profiles without a brand.
+    return { devices, total, page, limit, brands: brands.filter(Boolean).sort(), subcategories: subcategories.sort() };
   }
 
   private users(): Collection<UserRecord> {

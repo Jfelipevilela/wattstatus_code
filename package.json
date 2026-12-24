@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
+    "test:coverage": "node scripts/coverage.mjs",
     "test": "node --test tests/energy.test.mjs tests/measured.test.mjs tests/report-pdf.test.cjs tests/property-energy.test.cjs tests/timezone.test.cjs tests/floorplan.test.cjs tests/session-resilience.test.cjs tests/energy-compact.test.cjs tests/cache-invalidation.test.cjs tests/catalog-ui.test.mjs tests/catalog-picker.test.mjs tests/simulation-draft.test.mjs tests/simulation-item.test.mjs tests/simulation-item-editor.test.mjs tests/simulation-page.test.mjs tests/regional-tariff.test.mjs tests/regional-tariff-ui.test.mjs tests/add-appliance-flow.test.mjs tests/group-off-ui.test.mjs tests/tuya-ui.test.mjs",
     "preview": "vite preview"
   },
@@ -80,6 +81,10 @@
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.9",
     "globals": "^15.9.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "istanbul-lib-instrument": "^6.0.3",
+    "istanbul-lib-report": "^3.0.1",
+    "istanbul-reports": "^3.2.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.11",
     "tailwindcss-animate": "^1.0.7",

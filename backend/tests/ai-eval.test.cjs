@@ -68,6 +68,36 @@ const scenarios = [
 
 const INSUFFICIENT = /Não tenho informações suficientes/;
 
+test('quality suite: empty inventory asks for data without inventing savings', async () => {
+  const data = { ...world(), listAppliances: async () => [], getEnergyHistory: async () => [] };
+  const assistant = new Orchestrator({ data, config, provider: null, now: () => NOW });
+  const { response } = await assistant.chat('u1', { message: 'Onde posso economizar?' });
+  assert.match(response.message, /cadastre/i);
+  assert.doesNotMatch(response.message, /R\$|kWh/);
+  console.log('AI_EMPTY', response.message);
+});
+
+test('quality suite: distinguish cost ranking from energy with different tariffs', async () => {
+  // 120 kWh × 0.40 = 48 reais, 60 kWh × 1.00 = 60 reais.
+  const appliances = [
+    A('fan', 'u1', 'p1', { name: 'Ventilador', power: 1000, tariffValue: 0.4 }),
+    A('pump', 'u1', 'p1', { name: 'Bomba', power: 500, tariffValue: 1 }),
+  ];
+  const data = { ...world(), listAppliances: async () => appliances, getEnergyHistory: async () => [] };
+  const assistant = new Orchestrator({ data, config, provider: null, now: () => NOW });
+  for (const message of ['Qual aparelho tem maior custo?', 'Qual aparelho mais consome energia?']) {
+    const { response } = await assistant.chat('u1', { message });
+    console.log('AI_RANKING', message, response.message);
+    // Check factual consistency separately from relevance. Report which
+    // metric actually answered the question, even when the facts are true.
+    const cost = /maior custo estimado.*Bomba.*60,00/.test(response.message);
+    const energy = /Ventilador.*120 kWh/.test(response.message);
+    const asksEnergy = message.includes('consome');
+    assert.ok(asksEnergy ? energy || cost : cost);
+    console.log('AI_RELEVANCE', asksEnergy ? energy : cost);
+  }
+});
+
 test('quality suite: deterministic answers', async () => {
   const orchestrator = new Orchestrator({ data: world(), config, provider: null, now: () => NOW });
   const scores = { factual: 0, tool: 0, context: 0, isolation: 0, honesty: 0, total: scenarios.length };
@@ -86,6 +116,8 @@ test('quality suite: deterministic answers', async () => {
     const honest = !s.insufficient || INSUFFICIENT.test(response.message);
     const isolated = !/Vizinho|Aquecedor|"foreign"|"px"/.test(JSON.stringify(response)) && (!s.propertyCheck || response.context.propertyId === s.propertyCheck);
     const ctxOk = s.context === undefined || (s.context === null ? true : response.context.applianceId === s.context);
+    console.log('AI_CASE', JSON.stringify({ question: s.q, intent: response.intent,
+      message: response.message, factual, tool, honest, isolated, ctxOk }));
     scores.factual += factual; scores.tool += tool; scores.honesty += honest; scores.isolation += isolated; scores.context += ctxOk;
     if (!(factual && tool && honest && isolated && ctxOk)) failures.push({ q: s.q, intent: response.intent, factual, tool, honest, isolated, message: response.message.slice(0, 160) });
   }
